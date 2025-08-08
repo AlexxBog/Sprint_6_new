@@ -3,6 +3,7 @@ package ru.yandex.samokat.tests;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -27,78 +28,94 @@ public class OrderTest {
         mainPage.acceptCookies();
     }
 
-    private static Stream<OrderData> orderDataProvider() {
+    private static Stream<Arguments> orderDataProvider() {
         return Stream.of(
-                new OrderData(
-                        "Иван",
-                        "Иванов",
-                        "ул. Ленина, 1",
-                        "Сокольники",
-                        "+79991234567",
-                        "01.01.2023",
-                        "сутки",
-                        "black",
-                        "Позвонить за час"
+                // Первый набор данных с top button
+                Arguments.of(
+                        "top", // buttonType
+                        "Иван", // name
+                        "Иванов", // surname
+                        "ул. Ленина, 1", // address
+                        "Сокольники", // metro
+                        "+79991234567", // phone
+                        "01.01.2023", // date
+                        "сутки", // rentalPeriod
+                        "black", // color
+                        "Позвонить за час" // comment
                 ),
-                new OrderData(
-                        "Петр",
-                        "Петров",
-                        "ул. Пушкина, 10",
-                        "Черкизовская",
-                        "+79998765432",
-                        "02.01.2023",
-                        "двое суток",
-                        "grey",
-                        "Не звонить"
+                // Первый набор данных с bottom button
+                Arguments.of(
+                        "bottom", // buttonType
+                        "Иван", // name
+                        "Иванов", // surname
+                        "ул. Ленина, 1", // address
+                        "Сокольники", // metro
+                        "+79991234567", // phone
+                        "01.01.2023", // date
+                        "сутки", // rentalPeriod
+                        "black", // color
+                        "Позвонить за час" // comment
+                ),
+                // Второй набор данных с top button
+                Arguments.of(
+                        "top", // buttonType
+                        "Петр", // name
+                        "Петров", // surname
+                        "ул. Пушкина, 10", // address
+                        "Черкизовская", // metro
+                        "+79998765432", // phone
+                        "02.01.2023", // date
+                        "двое суток", // rentalPeriod
+                        "grey", // color
+                        "Не звонить" // comment
+                ),
+                // Второй набор данных с bottom button
+                Arguments.of(
+                        "bottom", // buttonType
+                        "Петр", // name
+                        "Петров", // surname
+                        "ул. Пушкина, 10", // address
+                        "Черкизовская", // metro
+                        "+79998765432", // phone
+                        "02.01.2023", // date
+                        "двое суток", // rentalPeriod
+                        "grey", // color
+                        "Не звонить" // comment
                 )
         );
     }
 
-    @ParameterizedTest
+    @ParameterizedTest(name = "Заказ через {0} кнопку: {1} {2}")
     @MethodSource("orderDataProvider")
-    public void testOrderViaTopButton(OrderData data) {
-        mainPage.clickTopOrderButton();
-        orderPage.fillFirstStep(data.name, data.surname, data.address, data.metro, data.phone);
-        orderPage.fillSecondStep(data.date, data.rentalPeriod, data.color, data.comment);
-        assertTrue(orderPage.isSuccessModalDisplayed(), "Модальное окно успешного заказа не отображается");
-    }
+    public void testOrder(
+            String buttonType,
+            String name,
+            String surname,
+            String address,
+            String metro,
+            String phone,
+            String date,
+            String rentalPeriod,
+            String color,
+            String comment
+    ) {
+        // Нажимаем соответствующую кнопку заказа
+        if ("top".equals(buttonType)) {
+            mainPage.clickTopOrderButton();
+        } else {
+            mainPage.clickBottomOrderButton();
+        }
 
-    @ParameterizedTest
-    @MethodSource("orderDataProvider")
-    public void testOrderViaBottomButton(OrderData data) {
-        mainPage.clickBottomOrderButton();
-        orderPage.fillFirstStep(data.name, data.surname, data.address, data.metro, data.phone);
-        orderPage.fillSecondStep(data.date, data.rentalPeriod, data.color, data.comment);
+        // Заполняем и подтверждаем заказ
+        orderPage.fillFirstStep(name, surname, address, metro, phone);
+        orderPage.fillSecondStep(date, rentalPeriod, color, comment);
+
+        // Проверяем успешность заказа
         assertTrue(orderPage.isSuccessModalDisplayed(), "Модальное окно успешного заказа не отображается");
     }
 
     @AfterEach
     public void tearDown() {
         driver.quit();
-    }
-
-    static class OrderData {
-        String name;
-        String surname;
-        String address;
-        String metro;
-        String phone;
-        String date;
-        String rentalPeriod;
-        String color;
-        String comment;
-
-        public OrderData(String name, String surname, String address, String metro, String phone,
-                         String date, String rentalPeriod, String color, String comment) {
-            this.name = name;
-            this.surname = surname;
-            this.address = address;
-            this.metro = metro;
-            this.phone = phone;
-            this.date = date;
-            this.rentalPeriod = rentalPeriod;
-            this.color = color;
-            this.comment = comment;
-        }
     }
 }
